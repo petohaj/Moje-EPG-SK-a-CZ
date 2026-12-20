@@ -17,18 +17,14 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y xmltv-util
           
-          # Definicia ciest k suborom
-          S1="epgshare01.online/epgshare01/epg_ripper_SK1.xml.gz"
-          S2="epgshare01.online/epgshare01/epg_ripper_CZ1.xml.gz"
-          S3="https://open-epg.com"
-          S4="https://open-epg.com"
+          # 1. Zlozenie adries a stiahnutie vsetkych 4 suborov
+          H1="epgshare01.online"
+          H2="https://open-epg.com"
           
-          # 1. Stiahnutie vsetkych 4 suborov
-          curl -A "Mozilla/5.0" -L -s "https://epgshare01.online" -o sk1.xml.gz
-          curl -A "Mozilla/5.0" -L -s "https://epgshare01.online" -o cz1.xml.gz
-          curl -A "Mozilla/5.0" -L -s "https://open-epg.com" -o open_sk.xml.gz
-          curl -A "Mozilla/5.0" -L -s "https://open-epg.com" -o open_cz.xml.gz
-z
+          curl -A "Mozilla/5.0" -L -s "https://${H1}/epgshare01/epg_ripper_SK1.xml.gz" -o sk1.xml.gz
+          curl -A "Mozilla/5.0" -L -s "https://${H1}/epgshare01/epg_ripper_CZ1.xml.gz" -o cz1.xml.gz
+          curl -A "Mozilla/5.0" -L -s "https://${H2}/files/slovakia.xml.gz" -o open_sk.xml.gz
+          curl -A "Mozilla/5.0" -L -s "https://${H2}/files/czech.xml.gz" -o open_cz.xml.gz
           
           # 2. Rozbalenie
           gunzip -f *.gz
@@ -55,4 +51,3 @@ z
           git add guide.xml.gz
           git commit -m "Aktualizacia EPG" || exit 0
           git push
-          
