@@ -31,7 +31,11 @@ jobs:
           
           # 4. Odfiltrovanie iba stanic zo suboru kanaly.txt
           PATTERN=$(tr -d '\r' < kanaly.txt | grep -v '^[[:space:]]*$' | paste -sd'|' -)
-          tv_grep -i --channel-id-exp "$PATTERN" merged.xml > guide.xml
+          if [ -n "$PATTERN" ]; then
+            tv_grep -i --channel-id-exp "$PATTERN" merged.xml > guide.xml
+          else
+            cp merged.xml guide.xml
+          fi
           
           # 5. Zbalenie a vymazanie docasnych suborov
           gzip -f guide.xml
