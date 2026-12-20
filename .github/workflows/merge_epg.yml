@@ -55,3 +55,4 @@ z
           git add guide.xml.gz
           git commit -m "Aktualizacia EPG" || exit 0
           git push
+          
