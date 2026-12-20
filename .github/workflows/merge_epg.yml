@@ -21,10 +21,10 @@ jobs:
           H1="epgshare01.online"
           H2="https://open-epg.com"
           
-          curl -A "Mozilla/5.0" -L -s "https://${H1}/epgshare01/epg_ripper_SK1.xml.gz" -o sk1.xml.gz
-          curl -A "Mozilla/5.0" -L -s "https://${H1}/epgshare01/epg_ripper_CZ1.xml.gz" -o cz1.xml.gz
-          curl -A "Mozilla/5.0" -L -s "https://${H2}/files/slovakia.xml.gz" -o open_sk.xml.gz
-          curl -A "Mozilla/5.0" -L -s "https://${H2}/files/czech.xml.gz" -o open_cz.xml.gz
+          curl -A "Mozilla/5.0" -L -s "${H1}/epgshare01/epg_ripper_SK1.xml.gz" -o sk1.xml.gz
+          curl -A "Mozilla/5.0" -L -s "${H1}/epgshare01/epg_ripper_CZ1.xml.gz" -o cz1.xml.gz
+          curl -A "Mozilla/5.0" -L -s "${H2}/files/slovakia.xml.gz" -o open_sk.xml.gz
+          curl -A "Mozilla/5.0" -L -s "${H2}/files/czech.xml.gz" -o open_cz.xml.gz
           
           # 2. Rozbalenie
           gunzip -f *.gz
