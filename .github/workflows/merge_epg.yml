@@ -1,0 +1,42 @@
+name: Zlucit EPG
+
+on:
+  schedule:
+    - cron: '0 4 * * *' # Spustí sa automaticky každý deň o 4:00 ráno
+  workflow_dispatch: # Umožní spustiť skript kedykoľvek ručne tlačidlom
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stiahnut a zlucit EPG
+        run: |
+          sudo apt-get update && sudo apt-get install -y xmltv-util
+          
+          # 1. Stiahnutie vsetkych 4 suborov
+          curl -L -s "https://epgshare01.online/epgshare01/epg_ripper_SK1.xml.gz" -o sk1.xml.gz
+          curl -L -s "https://epgshare01.online/epgshare01/epg_ripper_CZ1.xml.gz" -o cz1.xml.gz
+          curl -L -s "https://www.open-epg.com/files/slovakia.xml.gz" -o open_sk.xml.gz
+          curl -L -s "https://www.open-epg.com/files/czech.xml.gz" -o open_cz.xml.gz
+          
+          # 2. Rozbalenie
+          gunzip -f *.gz
+          
+          # 3. Zlucenie do jedneho suboru a opatovne zbalenie
+          tv_cat sk1.xml cz1.xml open_sk.xml open_cz.xml > guide.xml
+          gzip -f guide.xml
+          
+          # 4. Vymazanie docasnych suborov
+          rm -f sk1.xml cz1.xml open_sk.xml open_cz.xml
+
+      - name: Ulozit vysledny subor na GitHub
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add guide.xml.gz
+          git commit -m "Aktualizacia EPG" || exit 0
+          git push
