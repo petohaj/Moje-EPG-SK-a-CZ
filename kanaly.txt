@@ -35,7 +35,7 @@ JOJ.Cinema.HD.sk
 Nova.Cinema.cz
 Cinemax.HD.sk
 Cinemax.2.HD.sk
-FILM+.HD.sk
+Film+.cz
 AMC.cz
 Epic.Drama.HD.sk
 STORY.4.sk
@@ -45,7 +45,7 @@ Filmbox.HD.sk
 Filmbox.Family.sk
 Filmbox.Stars.HD.sk
 CS.Film-CS.Horror.HD.sk
-AXN.HD.cz
+AXN.cz
 AXN.Black.cz
 AXN.White.cz
 Film.Europe.HD.sk
