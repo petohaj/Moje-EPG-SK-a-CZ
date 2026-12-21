@@ -20,7 +20,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y xmltv-util
           
-          # 1. Zlozenie adries a stiahnutie vsetkych 4 suborov
+          # 1. Stiahnutie vsetkych 4 suborov
           H1="epgshare01.online"
           H2="https://open-epg.com"
           
@@ -35,22 +35,22 @@ jobs:
           # 3. Zlucenie do docasneho suboru
           tv_cat sk1.xml cz1.xml open_sk.xml open_cz.xml > merged.xml
           
-          # 4. Odfiltrovanie iba stanic zo suboru kanaly.txt
-          PATTERN=$(tr -d '\r' < kanaly.txt | grep -v '^[[:space:]]*$' | paste -sd'|' -)
+          # 4. Presne odfiltrovanie iba stanic zo suboru kanaly.txt
+          PATTERN=$(tr -d '\r' < kanaly.txt | grep -v '^[[:space:]]*$' | sed 's/\./\\./g; s/^/^/; s/$/$/' | paste -sd'|' -)
           if [ -n "$PATTERN" ]; then
             tv_grep -i --channel-id-exp "$PATTERN" merged.xml > guide.xml
           else
             cp merged.xml guide.xml
           fi
           
-          # 5. Zbalenie a vymazanie docasnych suborov
-          gzip -f guide.xml
+          # 5. Vytvorenie aj zbalenej verzie (-k zachova povodny guide.xml)
+          gzip -k -f guide.xml
           rm -f sk1.xml cz1.xml open_sk.xml open_cz.xml merged.xml
 
-      - name: Ulozit vysledny subor na GitHub
+      - name: Ulozit vysledne subory na GitHub
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add guide.xml.gz
+          git add guide.xml guide.xml.gz
           git commit -m "Aktualizacia EPG" || exit 0
           git push
