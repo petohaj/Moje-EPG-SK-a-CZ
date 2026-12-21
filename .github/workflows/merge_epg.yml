@@ -18,45 +18,56 @@ jobs:
 
       - name: Stiahnut, zlucit a odfiltrovat EPG
         run: |
-          sudo apt-get update && sudo apt-get install -y xmltv-util
-          
-          # 1. Stiahnutie vsetkych 4 suborov
           H1="epgshare01.online"
           H2="https://open-epg.com"
           
+          # 1. Stiahnutie vsetkych 4 suborov
           curl -A "Mozilla/5.0" -L -s "https://${H1}/epgshare01/epg_ripper_SK1.xml.gz" -o sk1.xml.gz
           curl -A "Mozilla/5.0" -L -s "https://${H1}/epgshare01/epg_ripper_CZ1.xml.gz" -o cz1.xml.gz
           curl -A "Mozilla/5.0" -L -s "${H2}/files/slovakia.xml.gz" -o open_sk.xml.gz
           curl -A "Mozilla/5.0" -L -s "${H2}/files/czech.xml.gz" -o open_cz.xml.gz
           
-          # 2. Rozbalenie
-          gunzip -f *.gz
+          # 2. Rozbalenie (ignoruje chybu ak niektory subor docasne zlyha)
+          gunzip -f *.gz || true
           
-          # 3. Zlucenie do docasneho suboru
-          tv_cat sk1.xml cz1.xml open_sk.xml open_cz.xml > merged.xml
-          
-          # 4. Presne filtrovanie cez Python (bez chyb so znakmi a bodkami)
+          # 3. Spojenie a presne odfiltrovanie cez Python
           python3 -c '
-          import xml.etree.ElementTree as ET
+          import glob, xml.etree.ElementTree as ET
+
           with open("kanaly.txt", encoding="utf-8") as f:
               wanted = {line.strip().lower() for line in f if line.strip()}
-          tree = ET.parse("merged.xml")
-          root = tree.getroot()
-          for elem in list(root):
-              if elem.tag == "channel":
-                  cid = elem.attrib.get("id", "").strip().lower()
-                  if cid not in wanted:
-                      root.remove(elem)
-              elif elem.tag == "programme":
-                  cid = elem.attrib.get("channel", "").strip().lower()
-                  if cid not in wanted:
-                      root.remove(elem)
-          tree.write("guide.xml", encoding="utf-8", xml_declaration=True)
+
+          print("Hladam kanaly:", wanted)
+          out_root = ET.Element("tv")
+          added_channels = set()
+
+          for fname in ["sk1.xml", "cz1.xml", "open_sk.xml", "open_cz.xml"]:
+              try:
+                  tree = ET.parse(fname)
+                  root = tree.getroot()
+                  count = 0
+                  for elem in root:
+                      if elem.tag == "channel":
+                          cid = elem.attrib.get("id", "").strip()
+                          if cid.lower() in wanted and cid.lower() not in added_channels:
+                              out_root.append(elem)
+                              added_channels.add(cid.lower())
+                              count += 1
+                      elif elem.tag == "programme":
+                          cid = elem.attrib.get("channel", "").strip()
+                          if cid.lower() in wanted:
+                              out_root.append(elem)
+                  print(f"Subor {fname}: najdenych {count} zhodnych kanalov")
+              except Exception as e:
+                  print(f"Chyba pri citani {fname}: {e}")
+
+          print("Chybajuce kanaly (nenajdene v ziadnom zdroji):", wanted - added_channels)
+          ET.ElementTree(out_root).write("guide.xml", encoding="utf-8", xml_declaration=True)
           '
           
-          # 5. Zbalenie a vymazanie docasnych suborov
+          # 4. Zbalenie a vymazanie docasnych suborov
           gzip -k -f guide.xml
-          rm -f sk1.xml cz1.xml open_sk.xml open_cz.xml merged.xml
+          rm -f sk1.xml cz1.xml open_sk.xml open_cz.xml
 
       - name: Ulozit vysledne subory na GitHub
         run: |
