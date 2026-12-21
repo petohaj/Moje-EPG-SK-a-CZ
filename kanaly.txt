@@ -59,7 +59,7 @@ Nova.Sport.3.cz
 Nova.Sport.4.cz
 Canal.plus.Sport.CZ.cz
 Canal.plus.Sport.2.cz
-24.HD.sk
+STVR.24.cz
 JOJ.24.HD.sk
 TA3.HD.sk
 ČT24.cz
@@ -68,7 +68,7 @@ JOJ.Svet.HD.sk
 Prima.ZOOM.cz
 Love.Nature.HD.sk
 Travel.Channel.cz
-Spektrum.HD.sk
+Spektrum.cz
 Spektrum.Home.HD.sk
 Travel.XP.HD.sk
 National.Geographic.HD.cz
@@ -82,4 +82,4 @@ Crime.and.Investigation.cz
 History.Channel.cz
 CS.History.cz
 CS.Mystery.cz
-Fishing.&amp;.Hunting.cz
+Fishing.and.Hunting.sk
