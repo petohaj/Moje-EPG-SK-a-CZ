@@ -35,15 +35,26 @@ jobs:
           # 3. Zlucenie do docasneho suboru
           tv_cat sk1.xml cz1.xml open_sk.xml open_cz.xml > merged.xml
           
-          # 4. Presne odfiltrovanie iba stanic zo suboru kanaly.txt
-          PATTERN=$(tr -d '\r' < kanaly.txt | grep -v '^[[:space:]]*$' | sed 's/\./\\./g; s/^/^/; s/$/$/' | paste -sd'|' -)
-          if [ -n "$PATTERN" ]; then
-            tv_grep -i --channel-id-exp "$PATTERN" merged.xml > guide.xml
-          else
-            cp merged.xml guide.xml
-          fi
+          # 4. Presne filtrovanie cez Python (bez chyb so znakmi a bodkami)
+          python3 -c '
+          import xml.etree.ElementTree as ET
+          with open("kanaly.txt", encoding="utf-8") as f:
+              wanted = {line.strip().lower() for line in f if line.strip()}
+          tree = ET.parse("merged.xml")
+          root = tree.getroot()
+          for elem in list(root):
+              if elem.tag == "channel":
+                  cid = elem.attrib.get("id", "").strip().lower()
+                  if cid not in wanted:
+                      root.remove(elem)
+              elif elem.tag == "programme":
+                  cid = elem.attrib.get("channel", "").strip().lower()
+                  if cid not in wanted:
+                      root.remove(elem)
+          tree.write("guide.xml", encoding="utf-8", xml_declaration=True)
+          '
           
-          # 5. Vytvorenie aj zbalenej verzie (-k zachova povodny guide.xml)
+          # 5. Zbalenie a vymazanie docasnych suborov
           gzip -k -f guide.xml
           rm -f sk1.xml cz1.xml open_sk.xml open_cz.xml merged.xml
 
