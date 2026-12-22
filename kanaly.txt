@@ -57,6 +57,8 @@ Nova.Sport.1.cz
 Nova.Sport.2.cz
 Nova.Sport.3.cz
 Nova.Sport.4.cz
+Nova.Sport.5.cz
+Nova.Sport.6.cz
 Canal.plus.Sport.CZ.cz
 Canal.plus.Sport.2.cz
 STVR.24.cz
