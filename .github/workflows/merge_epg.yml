@@ -1,8 +1,5 @@
 name: Zlucit EPG
 on:
-  schedule:
-    - cron: '23 4 * * *'
-    - cron: '15 7 * * *'
   workflow_dispatch:
   push:
     paths:
